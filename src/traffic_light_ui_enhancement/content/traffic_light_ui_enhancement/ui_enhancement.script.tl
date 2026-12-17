@@ -511,7 +511,7 @@ local TrafficLightConfigWidget = react.RegisterRecipe("TlueTrafficLightConfigWid
 						content = builtin.BoxLayout{
 							orientation = builtin.type.Orientation.Horizontal,
 							children = {
-								content = builtin.ImageView{
+								builtin.ImageView{
 									path = "::/gui/line_vehicle_mgmt/icons/add.tga",
 								},
 								builtin.TextView{
