@@ -2,7 +2,7 @@
 
 A Transport Fever 3 mod that improves the traffic light phase editor at crossings.
 
-![Cover](src/traffic_light_ui_enhancement/_metadata/0.png)
+![Cover](_metadata/0.png)
 
 ## Features
 
@@ -42,4 +42,4 @@ A Transport Fever 3 mod that improves the traffic light phase editor at crossing
 ## Installation
 
 - **mod.io:** subscribe in the in-game mod browser.
-- **Local:** copy `src/traffic_light_ui_enhancement` to the mod directory of the game and enable the mod.
+- **Local:** copy `mod.json`, `strings.json`, `_content.json`, `_metadata/` and `content/` into a folder in the mod directory of the game and enable the mod.
