@@ -621,7 +621,14 @@ local TrafficLightConfigWidget = react.RegisterRecipe("TlueTrafficLightConfigWid
 							text = _("Paste"),
 						}
 					},
-					-- traffic_light_ui_enhancement: add/update red phases + toggle for their settings
+					gui_react_util.makeHorizontalSpacer(),
+				},
+			} or nil,
+			-- traffic_light_ui_enhancement: add/update red phases + toggle for their settings, in a row of their own because
+			-- next to Copy / Paste the German label overflowed the window and hid the gear button
+			currentState:old() and builtin.BoxLayout {
+				orientation = builtin.type.Orientation.Horizontal,
+				children = {
 					builtin.Button{
 						meta = {
 							class = "secondary",
