@@ -2,7 +2,7 @@
 
 A Transport Fever 3 mod that improves the traffic light phase editor at crossings.
 
-![Cover](assets/cover.png)
+![Cover](src/traffic_light_ui_enhancement/_metadata/0.png)
 
 ## Features
 
@@ -15,7 +15,7 @@ A Transport Fever 3 mod that improves the traffic light phase editor at crossing
   another. Lanes are matched by road direction, so the target may be rotated or have different lane numbering, but it
   needs the same number of roads. Unmatched lanes and crosswalks stay red. The clipboard is kept until the game is
   restarted.
-- **Add/update red phases:** one click (next to Copy / Paste) sets every red phase (all lanes and crosswalks red) to the
+- **Add/update red phases:** one click (below Copy / Paste) sets every red phase (all lanes and crosswalks red) to the
   configured name, duration and skipping (plus Min. Duration when skipping is allowed; otherwise Min. Duration is only
   lowered to fit), and inserts a red phase after every phase
   that is not already followed by one, so clicking again changes nothing. Name, duration, "Allow Skipping" and (only when
