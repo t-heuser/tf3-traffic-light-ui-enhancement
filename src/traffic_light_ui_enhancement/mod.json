@@ -14,6 +14,56 @@
                 "tlue_param_on"
             ],
             "defaultIndex": 0
+        },
+        {
+            "key": "red_phase_duration",
+            "name": "tlue_param_red_phase_duration_name",
+            "tooltip": "tlue_param_red_phase_duration_tooltip",
+            "uiType": "Slider",
+            "values": [
+                "1 s",
+                "2 s",
+                "3 s",
+                "4 s",
+                "5 s",
+                "6 s",
+                "7 s",
+                "8 s",
+                "9 s",
+                "10 s"
+            ],
+            "defaultIndex": 1
+        },
+        {
+            "key": "red_phase_skip",
+            "name": "tlue_param_red_phase_skip_name",
+            "tooltip": "tlue_param_red_phase_skip_tooltip",
+            "uiType": "Button",
+            "values": [
+                "tlue_param_off",
+                "tlue_param_on"
+            ],
+            "defaultIndex": 0
+        },
+        {
+            "key": "red_phase_min_duration",
+            "name": "tlue_param_red_phase_min_duration_name",
+            "tooltip": "tlue_param_red_phase_min_duration_tooltip",
+            "uiType": "Slider",
+            "values": [
+                "0 s",
+                "1 s",
+                "2 s",
+                "3 s",
+                "4 s",
+                "5 s",
+                "6 s",
+                "7 s",
+                "8 s",
+                "9 s",
+                "10 s"
+            ],
+            "defaultIndex": 0
         }
     ],
     "postRunScript": {

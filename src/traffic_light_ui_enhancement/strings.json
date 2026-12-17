@@ -17,7 +17,20 @@
         "tlue_plus_one_second": "+1 s",
         "tlue_minus_one_second": "-1 s",
         "tlue_phase_name_label": "Name:",
-        "tlue_phase_title_named": "#{number}: {name}"
+        "tlue_phase_title_named": "#{number}: {name}",
+        "tlue_add_red_phases": "Add/Update Red Phases",
+        "tlue_add_red_phases_tooltip": "Set all red phases (all lanes and crosswalks red) to the configured name, duration and skipping, and insert one after every phase that is not followed by one",
+        "tlue_red_phase_settings_tooltip": "Red phase settings (this savegame)",
+        "tlue_red_phase_settings_title": "Red phases in this savegame",
+        "tlue_red_phase_default_name": "Red phase",
+        "tlue_red_phases_added": "Red phases added: {count}, updated: {updated}",
+        "tlue_red_phases_none": "All red phases are up to date.",
+        "tlue_param_red_phase_duration_name": "Red phase duration",
+        "tlue_param_red_phase_duration_tooltip": "Default duration of red phases set by \"Add/Update Red Phases\". Can be changed per savegame in the traffic light window.",
+        "tlue_param_red_phase_skip_name": "Red phase: allow skipping",
+        "tlue_param_red_phase_skip_tooltip": "Default for \"Allow Skipping\" of red phases set by \"Add/Update Red Phases\". Can be changed per savegame in the traffic light window.",
+        "tlue_param_red_phase_min_duration_name": "Red phase min. duration",
+        "tlue_param_red_phase_min_duration_tooltip": "Default Min. Duration of red phases set by \"Add/Update Red Phases\", used only when skipping is allowed (capped at the duration). Can be changed per savegame in the traffic light window."
     },
     "de": {
         "tlue_move_phase_up": "Phase nach oben verschieben",
@@ -37,6 +50,19 @@
         "tlue_plus_one_second": "+1 s",
         "tlue_minus_one_second": "-1 s",
         "tlue_phase_name_label": "Name:",
-        "tlue_phase_title_named": "#{number}: {name}"
+        "tlue_phase_title_named": "#{number}: {name}",
+        "tlue_add_red_phases": "Rotphasen einfügen/aktualisieren",
+        "tlue_add_red_phases_tooltip": "Setzt alle Rotphasen (alle Fahrspuren und Fußgängerüberwege rot) auf den eingestellten Namen, die Dauer und „Erlaube Überspringen“ und fügt nach jeder Phase, auf die keine folgt, eine ein",
+        "tlue_red_phase_settings_tooltip": "Einstellungen für Rotphasen (dieser Spielstand)",
+        "tlue_red_phase_settings_title": "Rotphasen in diesem Spielstand",
+        "tlue_red_phase_default_name": "Rotphase",
+        "tlue_red_phases_added": "Rotphasen eingefügt: {count}, aktualisiert: {updated}",
+        "tlue_red_phases_none": "Alle Rotphasen sind aktuell.",
+        "tlue_param_red_phase_duration_name": "Dauer der Rotphase",
+        "tlue_param_red_phase_duration_tooltip": "Standarddauer der Rotphasen von „Rotphasen einfügen/aktualisieren“. Im Ampelfenster pro Spielstand änderbar.",
+        "tlue_param_red_phase_skip_name": "Rotphase: Erlaube Überspringen",
+        "tlue_param_red_phase_skip_tooltip": "Standard für „Erlaube Überspringen“ der Rotphasen von „Rotphasen einfügen/aktualisieren“. Im Ampelfenster pro Spielstand änderbar.",
+        "tlue_param_red_phase_min_duration_name": "Mindestdauer der Rotphase",
+        "tlue_param_red_phase_min_duration_tooltip": "Standard-Mindestdauer der Rotphasen von „Rotphasen einfügen/aktualisieren“, nur bei „Erlaube Überspringen“ (höchstens die Dauer). Im Ampelfenster pro Spielstand änderbar."
     }
 }

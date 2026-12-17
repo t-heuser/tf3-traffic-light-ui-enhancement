@@ -2,7 +2,8 @@
 -- with move up/down and insert-below buttons per phase and whole-number duration inputs. Changes are marked with "traffic_light_ui_enhancement:".
 -- traffic_light_ui_enhancement: parts live in their own modules (records below must match them):
 --   phase_card.tl (one card of the phase list, uses int_input.tl), lane_overlay.tl (red/green lane overlay),
---   phase_names_ui.tl (phase names in the savegame), phase_clipboard.tl (copy & paste).
+--   phase_names_ui.tl (phase names in the savegame), phase_clipboard.tl (copy & paste), red_phase.tl (add red phases),
+--   int_input.tl (also used directly by the red phase settings).
 
 local app_util = ug_require "::/scripts/app_util.tl" as AppUtil
 local builtin = ug_require "::/gui/main/builtin.lua" as Builtin
@@ -56,6 +57,25 @@ local record PhaseClipboard
 	paste : function(node : Engine.Entity, lanes : {{number, number, number, number}}, crosswalks : {Engine.Entity}) : {Engine.Component.TrafficLightState}, {string}, string
 end
 local phase_clipboard = ug_require "traffic_light_ui_enhancement_1::/traffic_light_ui_enhancement/phase_clipboard.tl" as PhaseClipboard
+
+local record RedPhaseSettings
+	name : string
+	duration : integer
+	canSkip : boolean
+	minDuration : integer
+end
+local record RedPhase
+	use : function() : ReactStateT<RedPhaseSettings>
+	send : function(settings : RedPhaseSettings)
+	displayName : function(settings : RedPhaseSettings) : string
+	apply : function(states : {Engine.Component.TrafficLightState}, names : {string}, numLockable : integer, settings : RedPhaseSettings) : {Engine.Component.TrafficLightState}, {string}, {integer : integer}, integer, integer
+end
+local red_phase = ug_require "traffic_light_ui_enhancement_1::/traffic_light_ui_enhancement/red_phase.tl" as RedPhase
+
+local record IntInput
+	make : function(value : integer, min : integer, max : integer, enabled : boolean, onChange : function(integer)) : TreeNodeId
+end
+local int_input = ug_require "traffic_light_ui_enhancement_1::/traffic_light_ui_enhancement/int_input.tl" as IntInput
 
 local TrafficLightConfigWidget = react.RegisterRecipe("TlueTrafficLightConfigWidget", function(param : IEntityWindowParam) : TreeNodeId
 	local isGamepadState = engine_react_util.useStepState(app_util.isGamepadInputMode)
@@ -326,6 +346,35 @@ local TrafficLightConfigWidget = react.RegisterRecipe("TlueTrafficLightConfigWid
 		selectedIndex:set(1)
 	end
 
+	-- traffic_light_ui_enhancement: red phase after every phase, existing ones updated (see red_phase.tl), settings stored per savegame
+	local redPhaseSettings = red_phase.use()
+	local showRedPhaseSettings = react.useState(false) as ReactStateT<boolean>
+
+	local function addRedPhases()
+		local states, names, newIndexOf, inserted, updated = red_phase.apply(stateData:old().trafficLightConfig.states,
+			currentPhaseNames(), numCrosswalks + numLanes, redPhaseSettings:old())
+		if inserted == 0 and updated == 0 then
+			pasteMessage:set(_("tlue_red_phases_none"))
+			return
+		end
+
+		local newBaseNodeState = table_util.copy(stateData:old())
+		newBaseNodeState.trafficLightConfig.states = states
+		commit(newBaseNodeState)
+
+		setPhaseNames(names, #states)
+		selectedIndex:set(newIndexOf[selectedIndex:old()] or 1)
+		pasteMessage:set(lang_util.format(_("tlue_red_phases_added"), { count = tostring(inserted), updated = tostring(updated) }))
+	end
+
+	local function updateRedPhaseSettings(fn : function(RedPhaseSettings))
+		local current = redPhaseSettings:old()
+		local settings : RedPhaseSettings = { name = current.name, duration = current.duration, canSkip = current.canSkip,
+			minDuration = current.minDuration }
+		fn(settings)
+		red_phase.send(settings)
+	end
+
 	react.useInputAction("IA_OPTION2", react.iaHandler(function()
 		if editMode:old() and hoveredIndex:old() ~= nil then
 			toggleLane(hoveredIndex:old())
@@ -572,10 +621,174 @@ local TrafficLightConfigWidget = react.RegisterRecipe("TlueTrafficLightConfigWid
 							text = _("Paste"),
 						}
 					},
+					-- traffic_light_ui_enhancement: add/update red phases + toggle for their settings
+					builtin.Button{
+						meta = {
+							class = "secondary",
+							tooltip = _("tlue_add_red_phases_tooltip"),
+						},
+						onClick = addRedPhases,
+						content = builtin.BoxLayout{
+							orientation = builtin.type.Orientation.Horizontal,
+							children = {
+								builtin.ImageView{
+									path = "::/gui/entity_window/icons/stop.tga",
+								},
+								builtin.TextView{
+									meta = {
+										class = "font-scale-body",
+									},
+									text = _("tlue_add_red_phases"),
+								},
+							},
+						},
+					},
+					builtin.Button{
+						meta = {
+							class = "secondary",
+							tooltip = _("tlue_red_phase_settings_tooltip"),
+						},
+						onClick = function()
+							showRedPhaseSettings:set(not showRedPhaseSettings:old())
+						end,
+						content = builtin.ImageView{
+							path = "::/gui/main/icons/symbol_gear_28.tga",
+						},
+					},
 					gui_react_util.makeHorizontalSpacer(),
 				},
 			} or nil,
-			-- traffic_light_ui_enhancement: result of the last copy / paste
+			-- traffic_light_ui_enhancement: red phase settings of this savegame, collapsed by default
+			(currentState:old() and showRedPhaseSettings:old()) and builtin.Component{
+				meta = { class = "state-box, tlue-card" },
+				layout = builtin.BoxLayout{
+					meta = { class = "tlue-card-layout" },
+					orientation = builtin.type.Orientation.Vertical,
+					children = {
+						builtin.TextView{
+							meta = {
+								class = "font-scale-body",
+							},
+							text = _("tlue_red_phase_settings_title"),
+						},
+						builtin.BoxLayout{
+							meta = { class = "tlue-row" },
+							orientation = builtin.type.Orientation.Horizontal,
+							children = {
+								builtin.TextView{
+									meta = {
+										class = "font-scale-body, duration",
+									},
+									text = _("tlue_phase_name_label"),
+								},
+								builtin.TextInputField{
+									meta = {
+										class = "font-scale-body, phase-name",
+									},
+									value = redPhaseSettings:old().name,
+									placeholderText = _("tlue_red_phase_default_name"),
+									maxLength = 40,
+									onValueChange = function(text : string)
+										local trimmed = text:match("^%s*(.-)%s*$")
+										if trimmed ~= redPhaseSettings:old().name then
+											updateRedPhaseSettings(function(s : RedPhaseSettings)
+												s.name = trimmed
+											end)
+										end
+									end,
+									acceptOnFocusLoss = true,
+								},
+							},
+						},
+						builtin.BoxLayout{
+							meta = { class = "tlue-row" },
+							orientation = builtin.type.Orientation.Horizontal,
+							children = {
+								builtin.TextView{
+									meta = {
+										class = "font-scale-body, duration",
+									},
+									text = _("Duration:"),
+								},
+								int_input.make(redPhaseSettings:old().duration, 1, 999, true, function(value : integer)
+									updateRedPhaseSettings(function(s : RedPhaseSettings)
+										s.duration = value
+									end)
+								end),
+								builtin.TextView{
+									meta = {
+										class = "sliderLabel, font-scale-annotation",
+									},
+									text = "s",
+								},
+							},
+						},
+						builtin.BoxLayout{
+							meta = { class = "tlue-row" },
+							orientation = builtin.type.Orientation.Horizontal,
+							children = {
+								builtin.TextView{
+									meta = {
+										tooltip = _("Allows this phase to end early or be skipped entirely when these lanes are empty and traffic is waiting on another phase."),
+										class = "font-scale-body, duration",
+									},
+									text = _("Allow Skipping"),
+								},
+								builtin.ToggleButtonGroup{
+									buttons = {
+										{
+											content = builtin.TextView{
+												text = _("Yes")
+											},
+										},
+										{
+											content = builtin.TextView{
+												text = _("No")
+											},
+										}
+									},
+									onValueChange = function(val : integer)
+										updateRedPhaseSettings(function(s : RedPhaseSettings)
+											s.canSkip = val == 1
+										end)
+									end,
+									selected = redPhaseSettings:old().canSkip and 1 or 2,
+								},
+								builtin.Component{
+									meta = {
+										class = "horizontal-spacer"
+									}
+								},
+							},
+						},
+						-- only relevant (and shown) when skipping is allowed; capped at the red phase duration
+						redPhaseSettings:old().canSkip and builtin.BoxLayout{
+							meta = { class = "tlue-row" },
+							orientation = builtin.type.Orientation.Horizontal,
+							children = {
+								builtin.TextView{
+									meta = {
+										class = "font-scale-body, duration",
+									},
+									text = _("Min. Duration:"),
+								},
+								int_input.make(redPhaseSettings:old().minDuration, 0, redPhaseSettings:old().duration, true, function(value : integer)
+									updateRedPhaseSettings(function(s : RedPhaseSettings)
+										s.minDuration = value
+									end)
+								end),
+								builtin.TextView{
+									meta = {
+										class = "sliderLabel, font-scale-annotation",
+									},
+									text = "s",
+								},
+							},
+						} or nil,
+					},
+				},
+			} or nil,
+			-- traffic_light_ui_enhancement: result of the last copy / paste / add red phases
 			(currentState:old() and pasteMessage:old()) and builtin.TextView{
 				meta = {
 					class = "font-scale-annotation, tlue-message",
